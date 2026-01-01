@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Purple Shop UI (Roblox-style mock)</title>
+  <style>
+    :root{
+      --bg0:#07040f;
+      --bg1:#14072a;
+      --panel0:#0b0616;
+      --panel1:#0f0821;
+
+      --p0:#6B3EFF;   /* electric purple */
+      --p1:#C77DFF;   /* light purple */
+      --p2:#7B2CFF;   /* deep purple */
+      --p3:#2a1552;   /* muted purple */
+
+      --text:#f3efff;
+      --muted:rgba(243,239,255,.72);
+
+      --r:18px;
+      --r2:14px;
+
+      --shadow: 0 18px 40px rgba(0,0,0,.55);
+      --glow: 0 0 28px rgba(157,75,255,.28);
+      --glow2: 0 0 14px rgba(199,125,255,.22);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 20% 10%, rgba(107,62,255,.25), transparent 55%),
+        radial-gradient(700px 420px at 85% 35%, rgba(199,125,255,.20), transparent 55%),
+        radial-gradient(900px 600px at 35% 95%, rgba(123,44,255,.18), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+      overflow-x:hidden;
+    }
+
+    /* subtle stars/noise */
+    body::before{
+      content:"";
+      position:fixed; inset:0;
+      pointer-events:none;
+      background-image:
+        radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px),
+        radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px);
+      background-size: 120px 120px, 180px 180px;
+      background-position: 0 0, 40px 60px;
+      opacity:.18;
+      mix-blend-mode:screen;
+    }
+
+    .wrap{
+      width:min(1060px, 94vw);
+      padding:24px 0;
+    }
+
+    /* MAIN FRAME */
+    .shop-frame{
+      position:relative;
+      border-radius:var(--r);
+      background: linear-gradient(180deg, rgba(107,62,255,.20), rgba(26,15,46,.96));
+      box-shadow: var(--shadow), var(--glow);
+      overflow:hidden;
+    }
+
+    /* gradient stroke border */
+    .shop-frame::before{
+      content:"";
+      position:absolute; inset:0;
+      padding:3px;
+      border-radius:var(--r);
+      background: linear-gradient(90deg, rgba(199,125,255,.95), rgba(123,44,255,.95));
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+              mask-composite: exclude;
+      opacity:.9;
+      pointer-events:none;
+    }
+
+    /* inner panel */
+    .inner{
+      position:relative;
+      margin:14px;
+      border-radius:var(--r2);
+      background: linear-gradient(180deg, rgba(11,6,22,.78), rgba(11,6,22,.92));
+      box-shadow:
+        inset 0 0 0 1px rgba(199,125,255,.14),
+        0 0 0 1px rgba(0,0,0,.25);
+      padding:18px;
+    }
+
+    /* HEADER */
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding-bottom:14px;
+      border-bottom:1px solid rgba(199,125,255,.14);
+    }
+
+    .title{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width: 260px;
+    }
+
+    .badge{
+      width:34px; height:34px;
+      border-radius:10px;
+      background: linear-gradient(135deg, rgba(107,62,255,.9), rgba(199,125,255,.6));
+      box-shadow: var(--glow2), inset 0 0 0 1px rgba(255,255,255,.10);
+    }
+
+    .title h1{
+      font-size:18px;
+      letter-spacing:.4px;
+      margin:0;
+      line-height:1.15;
+    }
+    .title p{
+      margin:2px 0 0;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .top-actions{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .pill{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      background: linear-gradient(180deg, rgba(199,125,255,.10), rgba(123,44,255,.06));
+      box-shadow: inset 0 0 0 1px rgba(199,125,255,.16);
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .pill .dot{
+      width:8px; height:8px;
+      border-radius:50%;
+      background: rgba(199,125,255,.9);
+      box-shadow: 0 0 12px rgba(199,125,255,.6);
+    }
+
+    .close{
+      width:34px; height:34px;
+      border-radius:10px;
+      border:0;
+      cursor:pointer;
+      color:rgba(255,255,255,.86);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.10);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .close:hover{ transform: translateY(-1px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 0 18px rgba(199,125,255,.18); }
+    .close:active{ transform: translateY(0); }
+
+    /* TABS */
+    .tabs{
+      display:flex;
+      gap:10px;
+      margin:14px 0 16px;
+      flex-wrap:wrap;
+    }
+
+    .tab{
+      padding:10px 12px;
+      border-radius:12px;
+      border:0;
+      cursor:pointer;
+      color:rgba(243,239,255,.85);
+      background: rgba(255,255,255,.03);
+      box-shadow: inset 0 0 0 1px rgba(199,125,255,.14);
+      font-size:13px;
+      letter-spacing:.2px;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+    }
+    .tab:hover{ transform: translateY(-1px); box-shadow: inset 0 0 0 1px rgba(199,125,255,.22), 0 0 16px rgba(157,75,255,.12); }
+    .tab.active{
+      background: linear-gradient(180deg, rgba(107,62,255,.28), rgba(123,44,255,.14));
+      box-shadow:
+        inset 0 0 0 1px rgba(199,125,255,.28),
+        0 0 18px rgba(157,75,255,.18);
+    }
+
+    /* CONTENT GRID */
+    .content{
+      display:grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap:16px;
+      align-items:start;
+    }
+
+    @media (max-width: 920px){
+      .content{ grid-template-columns: 1fr; }
+    }
+
+    /* SECTION TITLE */
+    .section-title{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .section-title h2{
+      font-size:14px;
+      margin:0;
+      letter-spacing:.35px;
+      color:rgba(243,239,255,.92);
+    }
+    .section-title span{
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    /* CARDS */
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap:12px;
+    }
+    @media (max-width: 920px){
+      .grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      position:relative;
+      border-radius:16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      box-shadow:
+        inset 0 0 0 1px rgba(199,125,255,.14),
+        0 10px 22px rgba(0,0,0,.35);
+      overflow:hidden;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-80px -60px auto auto;
+      width:160px; height:160px;
+      background: radial-gradient(circle at 30% 30%, rgba(199,125,255,.30), transparent 60%);
+      transform: rotate(20deg);
+      pointer-events:none;
+    }
+
+    .card-top{
+      padding:12px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+
+    .icon{
+      width:44px; height:44px;
+      border-radius:14px;
+      background: linear-gradient(135deg, rgba(107,62,255,.85), rgba(199,125,255,.45));
+      box-shadow: var(--glow2), inset 0 0 0 1px rgba(255,255,255,.10);
+      flex:0 0 auto;
+    }
+
+    .meta{
+      min-width:0;
+    }
+    .meta .name{
+      font-size:13px;
+      margin:0;
+      line-height:1.2;
+      letter-spacing:.2px;
+    }
+    .meta .desc{
+      margin:4px 0 0;
+      font-size:11px;
+      color:var(--muted);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .pricebar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:10px 12px 12px;
+      border-top:1px solid rgba(199,125,255,.12);
+      background: linear-gradient(180deg, rgba(107,62,255,.08), rgba(11,6,22,.00));
+    }
+
+    .price{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:rgba(243,239,255,.92);
+      font-size:12px;
+    }
+    .robux{
+      width:14px;height:14px;border-radius:4px;
+      background: rgba(199,125,255,.9);
+      box-shadow: 0 0 12px rgba(199,125,255,.5);
+    }
+
+    .buy{
+      border:0;
+      cursor:pointer;
+      padding:8px 10px;
+      border-radius:12px;
+      color:rgba(255,255,255,.92);
+      font-size:12px;
+      background: linear-gradient(180deg, rgba(107,62,255,.62), rgba(123,44,255,.35));
+      box-shadow:
+        0 8px 18px rgba(0,0,0,.35),
+        inset 0 0 0 1px rgba(199,125,255,.24),
+        0 0 18px rgba(157,75,255,.12);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .buy:hover{ transform: translateY(-1px); box-shadow: 0 10px 22px rgba(0,0,0,.38), inset 0 0 0 1px rgba(199,125,255,.30), 0 0 22px rgba(157,75,255,.16); }
+    .buy:active{ transform: translateY(0); }
+
+    /* RIGHT SIDE: DAILY DEALS PANEL */
+    .side{
+      border-radius:16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      box-shadow: inset 0 0 0 1px rgba(199,125,255,.14);
+      overflow:hidden;
+    }
+
+    .side-header{
+      padding:12px 12px 10px;
+      border-bottom:1px solid rgba(199,125,255,.12);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .side-header h3{
+      margin:0;
+      font-size:13px;
+      letter-spacing:.35px;
+    }
+    .timer{
+      font-size:11px;
+      color:var(--muted);
+      padding:6px 8px;
+      border-radius:999px;
+      background: rgba(255,255,255,.03);
+      box-shadow: inset 0 0 0 1px rgba(199,125,255,.14);
+      white-space:nowrap;
+    }
+
+    .deal{
+      padding:12px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .deal + .deal{ border-top:1px solid rgba(199,125,255,.10); }
+
+    .deal .icon{ width:46px; height:46px; border-radius:16px; }
+    .deal .meta .desc{ white-space:normal; }
+
+    .footer{
+      margin-top:16px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      padding-top:14px;
+      border-top:1px solid rgba(199,125,255,.12);
+    }
+
+    .note{
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .cta{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .smallbtn{
+      border:0;
+      cursor:pointer;
+      padding:10px 12px;
+      border-radius:12px;
+      color:rgba(255,255,255,.90);
+      background: rgba(255,255,255,.03);
+      box-shadow: inset 0 0 0 1px rgba(199,125,255,.14);
+      font-size:12px;
+    }
+    .smallbtn.primary{
+      background: linear-gradient(180deg, rgba(199,125,255,.30), rgba(123,44,255,.18));
+      box-shadow: inset 0 0 0 1px rgba(199,125,255,.24), 0 0 18px rgba(157,75,255,.10);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="shop-frame">
+      <div class="inner">
+        <!-- HEADER -->
+        <div class="topbar">
+          <div class="title">
+            <div class="badge"></div>
+            <div>
+              <h1>PURPLE SHOP</h1>
+              <p>Featured items • boosts • skins</p>
+            </div>
+          </div>
+
+          <div class="top-actions">
+            <div class="pill" title="Your balance">
+              <span class="dot"></span>
+              <span><strong>1,250</strong> Gems</span>
+            </div>
+            <button class="close" title="Close">✕</button>
+          </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs" role="tablist" aria-label="Shop categories">
+          <button class="tab active" role="tab" aria-selected="true">Featured</button>
+          <button class="tab" role="tab" aria-selected="false">Boosts</button>
+          <button class="tab" role="tab" aria-selected="false">Skins</button>
+          <button class="tab" role="tab" aria-selected="false">Gamepasses</button>
+          <button class="tab" role="tab" aria-selected="false">Crates</button>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="content">
+          <!-- LEFT: ITEMS GRID -->
+          <div>
+            <div class="section-title">
+              <h2>Popular</h2>
+              <span>Tap an item to preview</span>
+            </div>
+
+            <div class="grid">
+              <!-- CARD 1 -->
+              <div class="card">
+                <div class="card-top">
+                  <div class="icon"></div>
+                  <div class="meta">
+                    <p class="name">Coin Pack (Small)</p>
+                    <p class="desc">Quick starter coins</p>
+                  </div>
+                </div>
+                <div class="pricebar">
+                  <div class="price"><span class="robux"></span> 49</div>
+                  <button class="buy">Buy</button>
+                </div>
+              </div>
+
+              <!-- CARD 2 -->
+              <div class="card">
+                <div class="card-top">
+                  <div class="icon"></div>
+                  <div class="meta">
+                    <p class="name">Coin Pack (Medium)</p>
+                    <p class="desc">Best value coins</p>
+                  </div>
+                </div>
+                <div class="pricebar">
+                  <div class="price"><span class="robux"></span> 149</div>
+                  <button class="buy">Buy</button>
+                </div>
+              </div>
+
+              <!-- CARD 3 -->
+              <div class="card">
+                <div class="card-top">
+                  <div class="icon"></div>
+                  <div class="meta">
+                    <p class="name">XP Boost (30m)</p>
+                    <p class="desc">Level up faster</p>
+                  </div>
+                </div>
+                <div class="pricebar">
+                  <div class="price"><span class="robux"></span> 79</div>
+                  <button class="buy">Buy</button>
+                </div>
+              </div>
+
+              <!-- CARD 4 -->
+              <div class="card">
+                <div class="card-top">
+                  <div class="icon"></div>
+                  <div class="meta">
+                    <p class="name">Luck Boost (20m)</p>
+                    <p class="desc">Better drops</p>
+                  </div>
+                </div>
+                <div class="pricebar">
+                  <div class="price"><span class="robux"></span> 99</div>
+                  <button class="buy">Buy</button>
+                </div>
+              </div>
+
+              <!-- CARD 5 -->
+              <div class="card">
+                <div class="card-top">
+                  <div class="icon"></div>
+                  <div class="meta">
+                    <p class="name">Skin: Violet Knight</p>
+                    <p class="desc">Limited skin</p>
+                  </div>
+                </div>
+                <div class="pricebar">
+                  <div class="price"><span class="robux"></span> 299</div>
+                  <button class="buy">Buy</button>
+                </div>
+              </div>
+
+              <!-- CARD 6 -->
+              <div class="card">
+                <div class="card-top">
+                  <div class="icon"></div>
+                  <div class="meta">
+                    <p class="name">Crate: Neon Purple</p>
+                    <p class="desc">Random reward</p>
+                  </div>
+                </div>
+                <div class="pricebar">
+                  <div class="price"><span class="robux"></span> 129</div>
+                  <button class="buy">Buy</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: DAILY DEALS -->
+          <div class="side">
+            <div class="side-header">
+              <h3>Daily Deals</h3>
+              <div class="timer">Resets in: 12:43:10</div>
+            </div>
+
+            <div class="deal">
+              <div class="icon"></div>
+              <div class="meta" style="flex:1">
+                <p class="name">Bundle: Starter Kit</p>
+                <p class="desc">Coins + XP Boost + Crate</p>
+              </div>
+              <button class="buy">199</button>
+            </div>
+
+            <div class="deal">
+              <div class="icon"></div>
+              <div class="meta" style="flex:1">
+                <p class="name">Skin: Amethyst</p>
+                <p class="desc">Discounted today only</p>
+              </div>
+              <button class="buy">249</button>
+            </div>
+
+            <div class="deal">
+              <div class="icon"></div>
+              <div class="meta" style="flex:1">
+                <p class="name">Luck Boost (60m)</p>
+                <p class="desc">Rare drop chance up</p>
+              </div>
+              <button class="buy">179</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+          <div class="note">
+            Tip: Keep strokes + gradients simple so it’s easy to rebuild in Roblox Studio (UIStroke + UIGradient).
+          </div>
+          <div class="cta">
+            <button class="smallbtn">Preview</button>
+            <button class="smallbtn primary">Checkout</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tiny tab toggle (optional). Keeps it simple.
+    const tabs = document.querySelectorAll(".tab");
+    tabs.forEach(t => t.addEventListener("click", () => {
+      tabs.forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+    }));
+  </script>
+</body>
+</html>
